@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 
 // Instantiate Resend with the API key from environment variables
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const toEmail = process.env.EMAIL_TO_ADDRESS;
 
 export async function POST(request: Request) {
@@ -28,6 +28,11 @@ export async function POST(request: Request) {
     if (!toEmail) {
         console.error("EMAIL_TO_ADDRESS is not set in environment variables.");
         return NextResponse.json({ error: 'Server configuration error.' }, { status: 500 });
+    }
+
+    if (!resend) {
+        console.error("RESEND_API_KEY is not set in environment variables.");
+        return NextResponse.json({ error: 'Resend API key not configured' }, { status: 500 });
     }
 
     // Format services array for display

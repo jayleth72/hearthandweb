@@ -1,23 +1,56 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN
-  const userId = process.env.INSTAGRAM_USER_ID
+interface BeholdPost {
+  id: string;
+  permalink?: string;
+  timestamp?: string;
+  caption?: string;
+  mediaUrl?: string;
+  thumbnailUrl?: string;
+  sizes?: {
+    medium?: { mediaUrl?: string };
+  };
+}
 
-  if (!accessToken || !userId) {
-    return res.status(500).json({ error: 'Missing Instagram credentials.' })
+interface InstagramImage {
+  id: string;
+  media_url: string;
+  caption?: string;
+  permalink: string;
+  timestamp: string;
+}
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  const feedUrl = process.env.NEXT_PUBLIC_BEHOLD_FEED_URL
+
+  if (!feedUrl) {
+    return res.status(500).json({ error: 'Behold feed URL not configured.' })
   }
 
   try {
-    const apiUrl = `https://graph.instagram.com/${userId}/media?fields=id,media_url,permalink&access_token=${accessToken}&limit=12`
-    const response = await fetch(apiUrl)
-    const data = await response.json()
-    if (data.data) {
-      res.status(200).json({ images: data.data })
-    } else {
-      res.status(200).json({ images: [] })
+    const response = await fetch(feedUrl, {
+      next: { revalidate: 3600 },
+    })
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch Behold feed: ${response.status}`)
     }
+
+    const data = await response.json()
+    const allPosts: BeholdPost[] = data.posts ?? data
+    const posts = allPosts.slice(0, 6)
+
+    const images: InstagramImage[] = posts.map((post) => ({
+      id: post.id,
+      media_url: post.sizes?.medium?.mediaUrl ?? post.thumbnailUrl ?? post.mediaUrl ?? '',
+      caption: post.caption,
+      permalink: post.permalink ?? '',
+      timestamp: post.timestamp ?? '',
+    }))
+
+    res.status(200).json({ images })
   } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch Instagram images.' })
+    console.error('Error fetching Behold feed:', error)
+    res.status(500).json({ error: 'Failed to fetch images.' })
   }
 }
