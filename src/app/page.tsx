@@ -2,7 +2,7 @@
 
 import { Hero } from '@/components/Hero'
 import { InstagramGallery } from '../components/InstagramGallery'
-import { PartyPopper } from 'lucide-react'
+import { UpcomingEventsFromSheet } from '@/components/UpcomingEventsFromSheet'
 
 export default function Home() {
   return (
@@ -10,17 +10,15 @@ export default function Home() {
       <Hero />
       {/* Logo and main text section */}
       <InstagramGallery />
-      {/* Event Services Card Section Example */}
-      <section className="max-w-2xl mx-auto mt-12">
-        <div className="bg-white rounded-xl shadow-lg p-6 flex items-center gap-4">
-          <div className="flex-shrink-0">
-            <PartyPopper className="h-10 w-10 text-orange-500" />
-          </div>
-          <div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Event Services</h3>
-            <p className="text-gray-700">Face painting, henna, and creative entertainment for parties, festivals, and special occasions.</p>
-          </div>
+      {/* Where to Find Us Next section (same as events page) */}
+      <section className="max-w-7xl mx-auto mt-12 px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-8">
+          <h2 className="text-3xl font-bold text-white mb-4">Where to Find Us Next</h2>
+          <p className="text-gray-400 max-w-2xl mx-auto">
+            See our upcoming events and appearances.
+          </p>
         </div>
+        <UpcomingEventsFromSheet />
       </section>
     </div>
   )
