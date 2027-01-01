@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 
 export interface UpcomingEvent {
   title: string
@@ -10,6 +11,8 @@ export interface UpcomingEvent {
   location: string
   notes: string
   image?: string
+  video?: string
+  artists?: string
   location_link?: string
 }
 
@@ -89,9 +92,10 @@ export function UpcomingEventsFromSheet() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {events.map((event, index) => (
-        <div
+        <Link
           key={index}
-          className="bg-white rounded-2xl shadow-lg border border-orange-100 overflow-hidden hover:shadow-xl transition-shadow duration-300"
+          href={`/events/${encodeURIComponent(event.title)}`}
+          className="block bg-white rounded-2xl shadow-lg border border-orange-100 overflow-hidden hover:shadow-xl transition-shadow duration-300"
         >
           {event.image && (
             <div className="relative w-full h-48 bg-gray-100 flex items-center justify-center overflow-hidden">
@@ -110,19 +114,10 @@ export function UpcomingEventsFromSheet() {
               {formatEventDate(event.date) || event.date}
             </p>
             {event.time && <p className="text-gray-600 text-sm mb-2">{event.time}</p>}
-            {event.location_link && (
-              <a
-                href={event.location_link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-gray-600 text-sm mb-2 underline underline-offset-2"
-              >
-                {event.location || event.location_link}
-              </a>
-            )}
+            {event.location && <p className="text-gray-600 text-sm mb-2">{event.location}</p>}
             {event.notes && <p className="text-gray-600 text-sm">{event.notes}</p>}
           </div>
-        </div>
+        </Link>
       ))}
     </div>
   )

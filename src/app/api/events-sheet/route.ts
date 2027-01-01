@@ -7,6 +7,8 @@ interface SheetEvent {
   location: string
   notes: string
   image: string
+  video?: string
+  artists?: string
   location_link?: string
 }
 
@@ -90,6 +92,8 @@ export async function GET() {
         location: record['location'] || '',
         notes: record['notes'] || '',
         image: record['image'] || '',
+        video: record['video'] || '',
+        artists: record['artists'] || '',
         location_link: record['location_link'] || '',
       })
     }
