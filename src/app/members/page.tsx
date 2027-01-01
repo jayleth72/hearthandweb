@@ -4,14 +4,14 @@ import { useAuth } from '@/components/WordPressAuthProvider';
 import Link from 'next/link';
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import EventChecklist, { EventChecklist as EventChecklistType } from '@/components/EventChecklist';
+import EventChecklist, { EventChecklistType } from '@/components/EventChecklist';
 import { Calendar, Plus, Trash2, Edit2 } from 'lucide-react';
 
 function MembersContent() {
   const { user } = useAuth();
   const searchParams = useSearchParams();
   const [checklists, setChecklists] = useState<EventChecklistType[]>([]);
-  const [selectedChecklistId, setSelectedChecklistId] = useState<string | null>(null);
+  const [selectedChecklistId, setSelectedChecklistId] = useState<string | number | null>(null);
   const [showNewChecklistForm, setShowNewChecklistForm] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -52,7 +52,7 @@ function MembersContent() {
     }
   };
 
-  const saveChecklistToServer = async (checklist: EventChecklistType) => {
+  const saveChecklistToServer = async (checklist: any) => {
     try {
       const response = await fetch('/api/checklists', {
         method: 'POST',
@@ -91,7 +91,7 @@ function MembersContent() {
     await saveChecklistToServer(newChecklist);
   };
 
-  const deleteChecklist = async (id: string) => {
+  const deleteChecklist = async (id: string | number) => {
     if (confirm('Are you sure you want to delete this checklist?')) {
       try {
         const response = await fetch(`/api/checklists?id=${id}`, {
@@ -195,9 +195,9 @@ function MembersContent() {
                   </p>
                 ) : (
                   checklists.map(checklist => {
-                    const completedCount = checklist.items.filter(i => i.completed).length;
-                    const progress = checklist.items.length > 0 
-                      ? (completedCount / checklist.items.length) * 100 
+                    const completedCount = (checklist.items || []).filter(i => i.completed).length;
+                    const progress = (checklist.items || []).length > 0 
+                      ? (completedCount / (checklist.items || []).length) * 100 
                       : 0;
                     
                     return (
@@ -236,7 +236,7 @@ function MembersContent() {
                         {/* Progress */}
                         <div className="mt-2">
                           <div className="flex justify-between text-xs text-gray-600 mb-1">
-                            <span>{completedCount}/{checklist.items.length}</span>
+                            <span>{completedCount}/{(checklist.items || []).length}</span>
                             <span>{Math.round(progress)}%</span>
                           </div>
                           <div className="w-full bg-gray-200 rounded-full h-2">
@@ -258,7 +258,6 @@ function MembersContent() {
           <div className="lg:col-span-2">
             {selectedChecklist ? (
               <EventChecklist
-                key={selectedChecklist.id}
                 eventId={selectedChecklist.id}
                 eventName={selectedChecklist.eventName}
               />
