@@ -94,6 +94,13 @@ export async function GET() {
       })
     }
 
+    events.sort((a, b) => {
+      const da = new Date(a.date).getTime()
+      const db = new Date(b.date).getTime()
+      if (da !== db) return da - db
+      return (a.time || '').localeCompare(b.time || '')
+    })
+
     return NextResponse.json({ events, sheetUrl })
   } catch (error) {
     console.error('Error fetching events sheet:', error)
